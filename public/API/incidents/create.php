@@ -13,6 +13,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 $allowedOrigins = [
     'https://mdrrmo-constituents-h3jn.hatchable.site',
+    'https://mdrrmo-command-onn6.hatchable.site',
     'https://mdrrmo-constituents-portal.onrender.com',
     'http://localhost',
     'http://127.0.0.1',
