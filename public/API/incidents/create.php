@@ -23,7 +23,7 @@ if (in_array($origin, $allowedOrigins, true)) {
     header("Access-Control-Allow-Origin: $origin");
     header('Vary: Origin');
 } else {
-    header('Access-Control-Allow-Origin: https://mdrrmo-constituents-ltpt.hatchable.site');
+    header('Access-Control-Allow-Origin: https://mdrrmo-constituents-h3jn.hatchable.site');
 }
 
 header('Access-Control-Allow-Methods: POST, OPTIONS');
