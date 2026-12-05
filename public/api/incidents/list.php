@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 // Verify API key.
-$expectedApiKey = trim((string) getenv('MDRRMO_API_KEY'));
+$expectedApiKey = trim((string) getenv('COMMAND_CENTER_API_KEY'));
 
 $providedApiKey = $_SERVER['HTTP_AUTHORIZATION']
     ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION']
@@ -114,7 +114,7 @@ try {
             gps_accuracy,
             status,
             reported_at,
-            (photo_data IS NOT NULL) AS photo_available
+            FALSE AS photo_available
         FROM public.emergency_incidents
         WHERE 1 = 1
     ';
