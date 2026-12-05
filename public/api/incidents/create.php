@@ -13,9 +13,8 @@ declare(strict_types=1);
 // =====================================================
 
 $allowedOrigins = [
-    'https://mdrrmo-emergency-uyf0.hatchable.site',
-    'https://mdrrmo-constituents-9za6.hatchable.site',
-    'https://mdrrmo-constituents-u4ln.hatchable.site'
+    'https://mdrrmo-constituents-h3jn.hatchable.site',
+    'https://mdrrmo-command-onn6.hatchable.site'
 ];
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
