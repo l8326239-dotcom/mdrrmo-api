@@ -296,6 +296,14 @@ try {
         }
     }
 
+    // Photo storage columns are not present in the current database schema.
+    if ($photoData !== null) {
+        respond(422, [
+            'success' => false,
+            'message' => 'Photo uploads are not available yet. Please submit the report without a photo.'
+        ]);
+    }
+
     // =================================================
     // 13. DATABASE CONNECTION
     // =================================================
@@ -325,11 +333,7 @@ try {
             persons_affected,
             status,
             reported_at,
-            updated_at,
-            photo_data,
-            photo_mime_type,
-            photo_size,
-            photo_path
+            updated_at
         )
         VALUES (
             :emergency_type,
@@ -344,11 +348,7 @@ try {
             :persons_affected,
             'reported',
             CURRENT_TIMESTAMP,
-            CURRENT_TIMESTAMP,
-            :photo_data,
-            :photo_mime_type,
-            :photo_size,
-            NULL
+            CURRENT_TIMESTAMP
         )
         RETURNING incident_id, reported_at
     ";
@@ -370,24 +370,6 @@ try {
     $stmt->bindValue(':description', $description);
     $stmt->bindValue(':persons_affected', $personsAffected, PDO::PARAM_INT);
 
-    $stmt->bindValue(
-        ':photo_data',
-        $photoData,
-        $photoData === null ? PDO::PARAM_NULL : PDO::PARAM_LOB
-    );
-
-    $stmt->bindValue(
-        ':photo_mime_type',
-        $photoMimeType,
-        $photoMimeType === null ? PDO::PARAM_NULL : PDO::PARAM_STR
-    );
-
-    $stmt->bindValue(
-        ':photo_size',
-        $photoSize,
-        $photoSize === null ? PDO::PARAM_NULL : PDO::PARAM_INT
-    );
-
     $stmt->execute();
 
     $incident = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -400,23 +382,6 @@ try {
 
     $incidentId = (int)$incident['incident_id'];
 
-    // Save a reference indicating that the image is stored in PostgreSQL.
-    if ($photoData !== null) {
-
-        $photoPath = 'database://incident/' . $incidentId;
-
-        $updatePhotoPath = $pdo->prepare("
-            UPDATE public.emergency_incidents
-            SET photo_path = :photo_path
-            WHERE incident_id = :incident_id
-        ");
-
-        $updatePhotoPath->execute([
-            ':photo_path' => $photoPath,
-            ':incident_id' => $incidentId
-        ]);
-    }
-
     $pdo->commit();
 
     // =================================================
@@ -428,7 +393,7 @@ try {
         'message' => 'Emergency report submitted successfully.',
         'incident_id' => $incidentId,
         'reported_at' => $incident['reported_at'],
-        'photo_saved' => $photoData !== null
+        'photo_saved' => false
     ]);
 
 } catch (Throwable $e) {
