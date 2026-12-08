@@ -114,7 +114,7 @@ try {
             gps_accuracy,
             status,
             reported_at,
-            (photo_data IS NOT NULL) AS photo_available
+            (photo_path = 'db-photo') AS photo_available
         FROM public.emergency_incidents
         WHERE 1 = 1
     ';
