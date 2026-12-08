@@ -296,14 +296,6 @@ try {
         }
     }
 
-    // Photo storage columns are not present in the current database schema.
-    if ($photoData !== null) {
-        respond(422, [
-            'success' => false,
-            'message' => 'Photo uploads are not available yet. Please submit the report without a photo.'
-        ]);
-    }
-
     // =================================================
     // 13. DATABASE CONNECTION
     // =================================================
@@ -315,6 +307,12 @@ try {
             'Database helper did not return a valid PDO connection.'
         );
     }
+
+    // Ensure photo columns exist while preserving all existing incident records.
+    $pdo->exec("ALTER TABLE public.emergency_incidents
+        ADD COLUMN IF NOT EXISTS photo_data BYTEA,
+        ADD COLUMN IF NOT EXISTS photo_mime_type VARCHAR(100),
+        ADD COLUMN IF NOT EXISTS photo_size_bytes INTEGER");
 
     // =================================================
     // 14. SAVE INCIDENT AND PHOTO IN ONE TRANSACTION
@@ -331,6 +329,9 @@ try {
             geom,
             description,
             persons_affected,
+            photo_data,
+            photo_mime_type,
+            photo_size_bytes,
             status,
             reported_at,
             updated_at
@@ -346,6 +347,9 @@ try {
             ),
             :description,
             :persons_affected,
+            :photo_data,
+            :photo_mime_type,
+            :photo_size_bytes,
             'reported',
             CURRENT_TIMESTAMP,
             CURRENT_TIMESTAMP
@@ -369,6 +373,9 @@ try {
     $stmt->bindValue(':geom_latitude', $latitude);
     $stmt->bindValue(':description', $description);
     $stmt->bindValue(':persons_affected', $personsAffected, PDO::PARAM_INT);
+    $stmt->bindValue(':photo_data', $photoData, $photoData === null ? PDO::PARAM_NULL : PDO::PARAM_LOB);
+    $stmt->bindValue(':photo_mime_type', $photoMimeType, $photoMimeType === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+    $stmt->bindValue(':photo_size_bytes', $photoSize, $photoSize === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
 
     $stmt->execute();
 
@@ -393,7 +400,7 @@ try {
         'message' => 'Emergency report submitted successfully.',
         'incident_id' => $incidentId,
         'reported_at' => $incident['reported_at'],
-        'photo_saved' => false
+        'photo_saved' => $photoData !== null
     ]);
 
 } catch (Throwable $e) {
