@@ -40,6 +40,10 @@ if (!$id || $id < 1) {
 try {
     require_once __DIR__ . '/../../../src/db_connection.php';
     $pdo = getDatabaseConnection();
+    $pdo->exec("ALTER TABLE public.emergency_incidents
+        ADD COLUMN IF NOT EXISTS photo_data BYTEA,
+        ADD COLUMN IF NOT EXISTS photo_mime_type VARCHAR(100),
+        ADD COLUMN IF NOT EXISTS photo_size_bytes INTEGER");
     $stmt = $pdo->prepare('SELECT photo_data, photo_mime_type FROM public.emergency_incidents WHERE incident_id = :id');
     $stmt->execute(['id' => $id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
