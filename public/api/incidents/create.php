@@ -329,6 +329,7 @@ try {
             geom,
             description,
             persons_affected,
+            photo_path,
             photo_data,
             photo_mime_type,
             photo_size_bytes,
@@ -347,6 +348,7 @@ try {
             ),
             :description,
             :persons_affected,
+            :photo_path,
             :photo_data,
             :photo_mime_type,
             :photo_size_bytes,
@@ -373,6 +375,8 @@ try {
     $stmt->bindValue(':geom_latitude', $latitude);
     $stmt->bindValue(':description', $description);
     $stmt->bindValue(':persons_affected', $personsAffected, PDO::PARAM_INT);
+    $photoPath = $photoData === null ? null : 'db-photo';
+    $stmt->bindValue(':photo_path', $photoPath, $photoPath === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
     $stmt->bindValue(':photo_data', $photoData, $photoData === null ? PDO::PARAM_NULL : PDO::PARAM_LOB);
     $stmt->bindValue(':photo_mime_type', $photoMimeType, $photoMimeType === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
     $stmt->bindValue(':photo_size_bytes', $photoSize, $photoSize === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
